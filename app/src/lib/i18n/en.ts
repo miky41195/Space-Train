@@ -1668,5 +1668,9 @@ export const EN: Record<string, string> = {
 	'Trasferimento lungo (oltre 30 secondi)': 'Long transfer (over 30 seconds)',
 	'Sferragliare leggero': 'Soft rattle',
 	'Ronzio della corrente': 'Hum of the current',
-	'Niente': 'Nothing'
+	'Niente': 'Nothing',
+	'Cielo vivo: il cielo stellato della testata segue l’ora (alba, giorno, tramonto, notte), ogni tanto passa una stella cadente e le cartelle fissate diventano una piccola costellazione sopra il binario: un clic apre la cartella.': 'Living sky: the starry sky of the header follows the time of day (dawn, day, dusk, night), a shooting star passes now and then, and pinned folders become a small constellation above the track: one click opens the folder.',
+	'Il Cestino è un buco nero: accanto a «Cestino» cresce con il peso dei file dentro, i file eliminati ci finiscono a spirale e svuotandolo implode.': 'The Recycle Bin is a black hole: next to «Recycle Bin» it grows with the weight of the files inside, deleted files spiral into it and emptying it makes it implode.',
+	'Trasparenza di Windows 11: l’effetto Mica dietro la testata e la barra laterale. Si spegne in Impostazioni → Aspetto.': 'Windows 11 transparency: the Mica effect behind the header and the sidebar. It can be turned off in Settings → Appearance.',
+	'Suoni discreti, spenti all’inizio: un fischio quando finisce una copia lunga e un leggero sferragliare sui trasferimenti che durano. Si accendono e si scelgono in Impostazioni → Aspetto.': 'Discreet sounds, off at first: a whistle when a long copy ends and a soft rattle during transfers that take a while. Turn them on and pick them in Settings → Appearance.'
 };

@@ -15,6 +15,15 @@ export interface WhatsNew {
 
 export const WHATS_NEW: WhatsNew[] = [
 	{
+		version: '0.14.0',
+		items: [
+			t('Cielo vivo: il cielo stellato della testata segue l’ora (alba, giorno, tramonto, notte), ogni tanto passa una stella cadente e le cartelle fissate diventano una piccola costellazione sopra il binario: un clic apre la cartella.'),
+			t('Il Cestino è un buco nero: accanto a «Cestino» cresce con il peso dei file dentro, i file eliminati ci finiscono a spirale e svuotandolo implode.'),
+			t('Trasparenza di Windows 11: l’effetto Mica dietro la testata e la barra laterale. Si spegne in Impostazioni → Aspetto.'),
+			t('Suoni discreti, spenti all’inizio: un fischio quando finisce una copia lunga e un leggero sferragliare sui trasferimenti che durano. Si accendono e si scelgono in Impostazioni → Aspetto.')
+		]
+	},
+	{
 		version: '0.13.0',
 		items: [
 			t('Mensola: raccogli file da cartelle diverse in un vagone nella barra in alto (tasto destro, Ctrl+Maiusc+M o trascinandoli), poi spostali o copiali tutti insieme dove vuoi. Resta anche dopo la chiusura ed è la stessa in tutte le finestre.'),

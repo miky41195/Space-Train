@@ -1846,8 +1846,10 @@
 			runningOp = opId;
 			progress = { transferred: 0, total: 0 };
 		}
-		if (mode === 'trash') {
-			const rows = [...document.querySelectorAll('[data-item]')].filter((r) => paths.includes(r.getAttribute('data-item') ?? ''));
+		// Into the black hole: what goes to the Recycle Bin, and what leaves it for good.
+		if (mode !== 'permanent') {
+			const all = [...document.querySelectorAll('[data-item]')];
+			const rows = mode === 'emptyTrash' ? (store.activeTab?.path === TRASH ? all : []) : all.filter((r) => paths.includes(r.getAttribute('data-item') ?? ''));
 			swallow(rows, document.querySelector(`[data-folder="${TRASH}"] .black-hole`));
 		}
 		try {
