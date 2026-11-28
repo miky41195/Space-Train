@@ -230,7 +230,10 @@
 		content: '';
 		position: absolute;
 		inset: 0;
-		background: var(--stars, none) 0 0 / var(--sky-size, 480px 40px) repeat, var(--bg);
+		background:
+			var(--stars, none) 0 0 / var(--sky-size, 480px 40px) repeat,
+			var(--sky-tint-top, none),
+			var(--sky-ground, var(--bg));
 		pointer-events: none;
 	}
 	.wordmark,

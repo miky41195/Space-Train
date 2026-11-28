@@ -3,6 +3,7 @@
 	import type { Backend, Drive, KnownFolder, Peer, FriendsStatus, LanStatus } from '../ipc';
 	import type { TabsStore } from '../stores/tabs.svelte';
 	import Icon from './Icon.svelte';
+	import BlackHole from './BlackHole.svelte';
 	import { THIS_PC, NETWORK, TRASH, LAN, FRIENDS, formatBytes, samePath, nameOf, isInside } from '../locations';
 	import { ON_LINUX } from '../platform';
 	import type { ColorId } from '../stores/colors.svelte';
@@ -94,6 +95,16 @@
 		backend.drives().then((d) => (drives = d));
 	});
 
+	/** The weight of the Recycle Bin, read with the free space. */
+	let trashBytes = $state(0);
+	$effect(() => {
+		refresh;
+		backend.trashSize().then(
+			(b) => (trashBytes = b),
+			() => {}
+		);
+	});
+
 	/** The field to add a PC by address, open or closed. */
 	let adding = $state(false);
 	/** Colour label whose name is being edited in place. */
@@ -162,9 +173,12 @@
 				class="item"
 				class:current={isCurrent(p.path)}
 				class:drop-target={dropTarget === p.path}
+				class:with-hole={p.path === TRASH}
 				data-folder={p.path === TRASH ? TRASH : undefined}
+				title={p.path === TRASH && trashBytes > 0 ? formatBytes(trashBytes) : undefined}
 				onclick={() => go(p.path)}
-				oncontextmenu={menuOn(p.path, p.path === TRASH ? 'trash' : 'place')}>{p.label}</button
+				oncontextmenu={menuOn(p.path, p.path === TRASH ? 'trash' : 'place')}
+				>{p.label}{#if p.path === TRASH}<BlackHole bytes={trashBytes} />{/if}</button
 			>
 		{/each}
 	</div>
@@ -520,6 +534,11 @@
 	   bar 13 px from the edge (see `.places` in +page.svelte): the round
 	   node, with bezel and centre, sits over the two wires. Drawn as
 	   background, so the hover colour does not cover it. */
+	.item.with-hole {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
 	.item {
 		display: block;
 		width: calc(100% + 22px);

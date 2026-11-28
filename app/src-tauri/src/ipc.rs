@@ -456,6 +456,11 @@ pub async fn trash_empty() -> Result<(), FsError> {
     off_window(crate::fs::trash::empty).await
 }
 
+#[tauri::command]
+pub async fn trash_size() -> Result<u64, FsError> {
+    off_window(crate::fs::trash::size).await
+}
+
 /// Undoes a «Sposta nel Cestino»: puts the items back where they were.
 #[tauri::command]
 pub async fn trash_restore_originals(paths: Vec<String>) -> Result<(), FsError> {

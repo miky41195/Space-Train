@@ -4,7 +4,8 @@
 	import type { ActionsStore } from '../stores/actions.svelte';
 	import ActionsSettings from './ActionsSettings.svelte';
 	import { formatBytes } from '../locations';
-	import type { SettingsStore, FolderSizes } from '../stores/settings.svelte';
+	import type { SettingsStore, FolderSizes, DoneSound, LongSound } from '../stores/settings.svelte';
+	import { playSound } from '../sounds';
 	import { TRAIN_PAUSES, DEFAULT_START_PAGE, LAST_FOLDER_START_PAGE } from '../menu';
 	import { ON_LINUX } from '../platform';
 	import { SHORTCUT_GROUPS, GLOBAL_SHORTCUT, type ShortcutItem } from '../shortcuts';
@@ -389,6 +390,63 @@
 						{#each TRAIN_PAUSES as [seconds, name] (seconds)}<option value={seconds}>{name}</option>{/each}
 					</select>
 				</label>
+				{#if !ON_LINUX}
+					<div class="item">
+						<span class="text">{t('Trasparenza di Windows 11 su testata e barra laterale')}</span>
+						{@render toggle(settings.glass, t('Trasparenza di Windows 11'), () => settings.set('glass', !settings.glass))}
+					</div>
+				{/if}
+				<div class="item">
+					<span class="text"
+						>{t('Cielo vivo')}<small>{t('Segue l’ora, stelle cadenti rare, cartelle fissate come costellazione')}</small></span
+					>
+					{@render toggle(settings.livingSky, t('Cielo vivo'), () => settings.set('livingSky', !settings.livingSky))}
+				</div>
+				<h4>{t('Suoni')}</h4>
+				<div class="item">
+					<span class="text">{t('Suoni a fine copia e sui trasferimenti lunghi')}</span>
+					{@render toggle(settings.sounds, t('Suoni'), () => settings.set('sounds', !settings.sounds))}
+				</div>
+				{#if settings.sounds}
+					<div class="item">
+						<span class="text">{t('Solo quando Space Train non è in primo piano')}</span>
+						{@render toggle(settings.soundsWhenAway, t('Solo quando Space Train non è in primo piano'), () =>
+							settings.set('soundsWhenAway', !settings.soundsWhenAway)
+						)}
+					</div>
+					<label class="item">
+						<span class="text">{t('Volume')}</span>
+						<input
+							type="range"
+							min="0"
+							max="100"
+							value={settings.soundVolume}
+							onchange={(e) => settings.set('soundVolume', Number(e.currentTarget.value))}
+						/>
+					</label>
+					<div class="item">
+						<label class="text" for="done-sound">{t('Copia finita (oltre 5 secondi)')}</label>
+						<select id="done-sound" value={settings.doneSound} onchange={(e) => settings.set('doneSound', e.currentTarget.value as DoneSound)}>
+							<option value="whistle">{t('Fischio del treno')}</option>
+							<option value="chime">{t('Campanello di stazione')}</option>
+							<option value="beep">{t('Segnale')}</option>
+						</select>
+						<button class="button" onclick={() => playSound(settings.doneSound, settings.soundVolume)}>{t('Ascolta')}</button>
+					</div>
+					<div class="item">
+						<label class="text" for="long-sound">{t('Trasferimento lungo (oltre 30 secondi)')}</label>
+						<select id="long-sound" value={settings.longSound} onchange={(e) => settings.set('longSound', e.currentTarget.value as LongSound)}>
+							<option value="rattle">{t('Sferragliare leggero')}</option>
+							<option value="hum">{t('Ronzio della corrente')}</option>
+							<option value="none">{t('Niente')}</option>
+						</select>
+						{#if settings.longSound !== 'none'}
+							<button class="button" onclick={() => settings.longSound !== 'none' && playSound(settings.longSound, settings.soundVolume * 0.4)}
+								>{t('Ascolta')}</button
+							>
+						{/if}
+					</div>
+				{/if}
 			{:else if section === 'shortcuts'}
 				<h3>{t('Scorciatoie')}</h3>
 				<input

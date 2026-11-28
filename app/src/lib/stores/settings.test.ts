@@ -103,6 +103,17 @@ describe('SettingsStore', () => {
 		expect([s.startPage, s.projectFolders, s.diskThreshold]).toEqual(['::ultima', ['D:\\Progetti'], 15]);
 
 		s.set('trainPause', -1);
-		expect(JSON.parse(a.data['space-train.impostazioni'])).toEqual({ ...saved, folderChanges: true }); // the only key added after 0.9
+		expect(JSON.parse(a.data['space-train.impostazioni'])).toEqual({
+			...saved,
+			// the keys added after 0.9, at their defaults
+			folderChanges: true,
+			glass: true,
+			livingSky: true,
+			sounds: false,
+			soundsWhenAway: true,
+			soundVolume: 60,
+			doneSound: 'whistle',
+			longSound: 'rattle'
+		});
 	});
 });

@@ -13,6 +13,17 @@ function onLinux(): boolean {
 
 export const ON_LINUX = onLinux();
 
+/**
+ * Mica exists only on Windows 11, which WebView2 reports as platform
+ * version 13 or more (Windows 10 reports less).
+ */
+export async function onWindows11(): Promise<boolean> {
+	const data = (navigator as Navigator & { userAgentData?: { getHighEntropyValues(h: string[]): Promise<{ platform?: string; platformVersion?: string }> } }).userAgentData;
+	if (!data) return false;
+	const v = await data.getHighEntropyValues(['platformVersion']).catch(() => null);
+	return v?.platform === 'Windows' && Number(v.platformVersion?.split('.')[0]) >= 13;
+}
+
 /** Where a new tab opens when there is nothing better: the system disk. */
 export const SYSTEM_ROOT = ON_LINUX ? '/' : 'C:\\';
 

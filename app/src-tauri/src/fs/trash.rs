@@ -115,6 +115,26 @@ pub fn empty() -> Result<(), FsError> {
     trash::os_limited::purge_all(items).map_err(error)
 }
 
+/// Bytes in the Recycle Bin, of every drive: what the black hole weighs.
+#[cfg(windows)]
+pub fn size() -> Result<u64, FsError> {
+    use windows::core::PCWSTR;
+    use windows::Win32::UI::Shell::{SHQueryRecycleBinW, SHQUERYRBINFO};
+    let mut info = SHQUERYRBINFO {
+        cbSize: std::mem::size_of::<SHQUERYRBINFO>() as u32,
+        ..Default::default()
+    };
+    // A null root asks for all the drives at once, without listing the items.
+    unsafe { SHQueryRecycleBinW(PCWSTR::null(), &mut info) }.map_err(|e| FsError::Io { message: e.message() })?;
+    Ok(info.i64Size.max(0) as u64)
+}
+
+/// Elsewhere the listing is all there is: folders count as empty.
+#[cfg(not(windows))]
+pub fn size() -> Result<u64, FsError> {
+    Ok(list()?.iter().map(|e| e.size).sum())
+}
+
 /// Restores the items deleted from these original paths.
 ///
 /// Used to undo a «Sposta nel Cestino»: if the same path was
@@ -153,6 +173,11 @@ mod tests {
             Some(OsString::from(r"C:\$Recycle.Bin\S-1\$R1.txt"))
         );
         assert_eq!(id_from_path(r"C:\normale.txt"), None);
+    }
+
+    #[test]
+    fn the_recycle_bin_can_be_weighed() {
+        assert!(size().is_ok());
     }
 
     #[test]

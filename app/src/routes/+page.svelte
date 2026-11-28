@@ -3,7 +3,7 @@
 	import { invoke } from '@tauri-apps/api/core';
 	import { tick, untrack } from 'svelte';
 	import { listen } from '@tauri-apps/api/event';
-	import { getCurrentWindow } from '@tauri-apps/api/window';
+	import { getCurrentWindow, Effect } from '@tauri-apps/api/window';
 	import { getCurrentWebview } from '@tauri-apps/api/webview';
 	import {
 		tauriBackend,
@@ -143,7 +143,11 @@
 		samePath,
 		sameVolume
 	} from '$lib/locations';
-	import { SYSTEM_ROOT, ON_LINUX } from '$lib/platform';
+	import { SYSTEM_ROOT, ON_LINUX, onWindows11 } from '$lib/platform';
+	import { swallow } from '$lib/black-hole';
+	import { livingSkyVariables, skyPhase } from '$lib/sky';
+	import SkyLife from '$lib/components/SkyLife.svelte';
+	import { playSound, startLongSound } from '$lib/sounds';
 	import { folderChanges, seenOf, changeOf, changeCount, type Visit } from '$lib/folder-changes';
 	import { sentText } from '$lib/server-backup';
 	import { protectedFolderOf, versionWhen } from '$lib/versions';
@@ -257,12 +261,51 @@
 	}
 	let colorPicker = $state<HTMLInputElement | null>(null);
 
+	/**
+	 * Windows 11 Mica behind the header and the sidebar. The class goes on
+	 * only once Windows has accepted the effect: elsewhere the window stays solid.
+	 */
+	let glassOn = $state(false);
+	let windows11: boolean | null = $state(null);
+	onWindows11().then((w) => (windows11 = w));
 	$effect(() => {
+		if (windows11 === null) return;
+		const want = settings.glass && windows11;
+		const dark = !activeTheme.light;
+		const win = getCurrentWindow();
+		if (!want) {
+			if (glassOn) void win.clearEffects().catch(() => {});
+			glassOn = false;
+			return;
+		}
+		// Mica takes its tint from the window's theme.
+		win.setTheme(dark ? 'dark' : 'light')
+			.then(() => win.setEffects({ effects: [Effect.Mica] }))
+			.then(
+				() => (glassOn = true),
+				() => (glassOn = false)
+			);
+	});
+
+	/** The hour on the clock, read again every minute: the living sky follows it. */
+	let skyHour = $state(new Date().getHours());
+	$effect(() => {
+		const id = setInterval(() => (skyHour = new Date().getHours()), 60_000);
+		return () => clearInterval(id);
+	});
+
+	$effect(() => {
+		const root = document.documentElement;
+		const sky = (vars: Record<string, string>) => {
+			for (const [k, v] of Object.entries({ '--sky-tint-top': 'none', '--sky-tint-bottom': 'none', ...vars })) root.style.setProperty(k, v);
+		};
 		if (themePreview) {
 			applyTheme(themePreview, themePreview.variables['--plasma']);
+			sky({});
 			return;
 		}
 		applyTheme(settings.withAccentText(activeTheme), accentColor(activeTheme, settings.accent, settings.accentColor));
+		sky(settings.livingSky ? livingSkyVariables(activeTheme, skyPhase(skyHour)) : {});
 	});
 
 	/** The colour the user gave a folder, if they gave it one. */
@@ -1803,6 +1846,10 @@
 			runningOp = opId;
 			progress = { transferred: 0, total: 0 };
 		}
+		if (mode === 'trash') {
+			const rows = [...document.querySelectorAll('[data-item]')].filter((r) => paths.includes(r.getAttribute('data-item') ?? ''));
+			swallow(rows, document.querySelector(`[data-folder="${TRASH}"] .black-hole`));
+		}
 		try {
 			return await tauriBackend.deleteItems({
 				opId,
@@ -1935,9 +1982,17 @@
 		});
 	}
 
+	/** When the running queue started: the sounds count from here. */
+	let queueStarted = $state(0);
+
+	/** Sounds only when switched on and, if so chosen, with the window in the background. */
+	const soundAllowed = () => settings.sounds && !(settings.soundsWhenAway && document.hasFocus());
+
 	async function drainQueue() {
 		if (draining) return;
 		draining = true;
+		queueStarted = Date.now();
+		let failed = false;
 		try {
 			while (queue.length > 0) {
 				const [job, ...rest] = queue;
@@ -1948,6 +2003,7 @@
 				try {
 					outcome = await job.start();
 				} catch (e) {
+					failed = true;
 					opError = describeError(e);
 				}
 				job.finished(outcome);
@@ -1956,8 +2012,26 @@
 			currentJob = null;
 			queueOpen = false;
 			draining = false;
+			// A quick copy stays silent; errors are already told by the window.
+			if (!failed && Date.now() - queueStarted > 5000 && soundAllowed()) playSound(settings.doneSound, settings.soundVolume);
 		}
 	}
+
+	// A transfer running for more than 30 seconds rattles softly, until it ends or is paused.
+	$effect(() => {
+		if (!currentJob || paused || !settings.sounds || settings.longSound === 'none') return;
+		const kind = settings.longSound;
+		const volume = settings.soundVolume;
+		let stop = () => {};
+		const timer = setTimeout(
+			() => (stop = startLongSound(kind, volume, soundAllowed)),
+			Math.max(0, 30_000 - (Date.now() - queueStarted))
+		);
+		return () => {
+			clearTimeout(timer);
+			stop();
+		};
+	});
 
 	function removeFromQueue(id: number) {
 		const l = queue.find((x) => x.id === id);
@@ -3955,7 +4029,7 @@
 	/>
 {/if}
 
-<div class="app">
+<div class="app" class:glass={glassOn}>
 	<TitleBar
 		{store}
 		dropTarget={dropTarget}
@@ -3989,6 +4063,14 @@
 			parade={parade}
 			pause={settings.trainPause < 0 ? null : settings.trainPause * 1000}
 		/>
+		{#if settings.livingSky}
+			<SkyLife
+				folders={quickAccess.folders}
+				onopen={(path) => {
+					if (store.activeId !== null) store.navigate(store.activeId, path);
+				}}
+			/>
+		{/if}
 	</div>
 
 	<div class="body">
@@ -4774,7 +4856,10 @@
 		position: relative;
 		flex-shrink: 0;
 		z-index: 3;
-		background: var(--stars, none) 210px 0 / var(--sky-size, 480px 40px) repeat, var(--bg);
+		background:
+			var(--stars, none) 210px 0 / var(--sky-size, 480px 40px) repeat,
+			var(--sky-tint-bottom, none),
+			var(--sky-ground, var(--bg));
 	}
 	/*
 	 * The rail is decoration: the click passes to the container, which

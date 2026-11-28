@@ -229,6 +229,8 @@ export class FakeDisk {
 			case 'trash_empty':
 				this.#inTrash = [];
 				return null;
+			case 'trash_size':
+				return this.#inTrash.flatMap((v) => v.nodes).reduce((sum, [, n]) => sum + n.size, 0);
 			case 'delete_items': {
 				const mode = args.mode as 'trash' | 'permanent' | 'fromTrash' | 'emptyTrash';
 				const paths = args.paths as string[];

@@ -81,7 +81,23 @@ interface Values {
 	vaultAutoLock: number;
 	/** Custom shortcuts: action → key combinations, in place of its defaults. */
 	shortcuts: CustomShortcuts;
+	/** Windows 11 Mica behind the header and the sidebar. */
+	glass: boolean;
+	/** The sky follows the real hour, with rare shooting stars and the pinned folders as a constellation. */
+	livingSky: boolean;
+	/** Discreet sounds at the end of long copies; off at installation. */
+	sounds: boolean;
+	/** Sounds only while Space Train is not the foreground window. */
+	soundsWhenAway: boolean;
+	soundVolume: number;
+	doneSound: DoneSound;
+	longSound: LongSound;
 }
+
+export type DoneSound = 'whistle' | 'chime' | 'beep';
+export type LongSound = 'rattle' | 'hum' | 'none';
+const DONE_SOUNDS: readonly DoneSound[] = ['whistle', 'chime', 'beep'];
+const LONG_SOUNDS: readonly LongSound[] = ['rattle', 'hum', 'none'];
 
 const DEFAULTS: Values = {
 	view: 'details',
@@ -112,7 +128,14 @@ const DEFAULTS: Values = {
 	git: true,
 	folderChanges: true,
 	vaultAutoLock: 5,
-	shortcuts: {}
+	shortcuts: {},
+	glass: true,
+	livingSky: true,
+	sounds: false,
+	soundsWhenAway: true,
+	soundVolume: 60,
+	doneSound: 'whistle',
+	longSound: 'rattle'
 };
 
 // ── The saved form ──
@@ -147,7 +170,14 @@ const STORED_KEYS: Record<Exclude<keyof Values, 'columns'>, string> & { columns:
 	git: 'git',
 	folderChanges: 'folderChanges',
 	vaultAutoLock: 'chiusuraCassaforte',
-	shortcuts: 'scorciatoie'
+	shortcuts: 'scorciatoie',
+	glass: 'glass',
+	livingSky: 'livingSky',
+	sounds: 'sounds',
+	soundsWhenAway: 'soundsWhenAway',
+	soundVolume: 'soundVolume',
+	doneSound: 'doneSound',
+	longSound: 'longSound'
 };
 const STORED_COLUMNS = { size: 'dimensione', date: 'data', type: 'tipo' } as const;
 const STORED_FOLDER_SIZES: Record<FolderSizes, string> = { never: 'mai', open: 'aperta', onRequest: 'richiesta' };
@@ -198,6 +228,13 @@ export class SettingsStore {
 	git = $state(DEFAULTS.git);
 	folderChanges = $state(DEFAULTS.folderChanges);
 	vaultAutoLock = $state(DEFAULTS.vaultAutoLock);
+	glass = $state(DEFAULTS.glass);
+	livingSky = $state(DEFAULTS.livingSky);
+	sounds = $state(DEFAULTS.sounds);
+	soundsWhenAway = $state(DEFAULTS.soundsWhenAway);
+	soundVolume = $state(DEFAULTS.soundVolume);
+	doneSound = $state<DoneSound>(DEFAULTS.doneSound);
+	longSound = $state<LongSound>(DEFAULTS.longSound);
 
 	constructor(private storage: KeyValueStore | null = defaultStorage()) {
 		this.#read(storage?.getItem(KEY) ?? null);
@@ -270,6 +307,14 @@ export class SettingsStore {
 			this.folderChanges = bool('folderChanges') ?? this.folderChanges;
 			const lock = v('vaultAutoLock');
 			if (typeof lock === 'number' && lock >= 1 && lock <= 120) this.vaultAutoLock = lock;
+			this.glass = bool('glass') ?? this.glass;
+			this.livingSky = bool('livingSky') ?? this.livingSky;
+			this.sounds = bool('sounds') ?? this.sounds;
+			this.soundsWhenAway = bool('soundsWhenAway') ?? this.soundsWhenAway;
+			const volume = v('soundVolume');
+			if (typeof volume === 'number' && volume >= 0 && volume <= 100) this.soundVolume = volume;
+			this.doneSound = DONE_SOUNDS.find((x) => x === v('doneSound')) ?? this.doneSound;
+			this.longSound = LONG_SOUNDS.find((x) => x === v('longSound')) ?? this.longSound;
 			const shortcuts = v('shortcuts');
 			if (shortcuts && typeof shortcuts === 'object') this.shortcuts = customFromStored(shortcuts as Record<string, unknown>);
 		} catch {
@@ -358,7 +403,14 @@ export class SettingsStore {
 			git: this.git,
 			folderChanges: this.folderChanges,
 			vaultAutoLock: this.vaultAutoLock,
-			shortcuts: this.shortcuts
+			shortcuts: this.shortcuts,
+			glass: this.glass,
+			livingSky: this.livingSky,
+			sounds: this.sounds,
+			soundsWhenAway: this.soundsWhenAway,
+			soundVolume: this.soundVolume,
+			doneSound: this.doneSound,
+			longSound: this.longSound
 		};
 		const stored: Record<string, unknown> = {};
 		for (const [k, value] of Object.entries(values) as Array<[keyof Values, unknown]>) stored[STORED_KEYS[k]] = value;

@@ -84,6 +84,9 @@ export function fakeBackend(over: Partial<Backend> = {}): Backend {
 		async trashRestore() {},
 		async trashPurge() {},
 		async trashEmpty() {},
+		async trashSize() {
+			return 0;
+		},
 		async deleteItems({ paths }) {
 			return { done: paths, failed: [] };
 		},

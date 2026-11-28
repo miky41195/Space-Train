@@ -169,6 +169,7 @@ pub fn run() {
             ipc::trash_restore,
             ipc::trash_purge,
             ipc::trash_empty,
+            ipc::trash_size,
             ipc::trash_restore_originals,
             ipc::text_preview,
             ipc::resolve_path,

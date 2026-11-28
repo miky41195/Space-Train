@@ -246,7 +246,7 @@ export function variablesFrom(t: Palette, light: boolean): Record<string, string
  * pixels, in a tile that repeats across. Only in dark themes: on a light
  * background they would look like dirt.
  */
-export function stars(text: string, current: string, signal: string): string {
+export function stars(text: string, current: string, signal: string, dim = 1): string {
 	const points: [number, number, number, string][] = [
 		[18, 9, 2, 'a'], [61, 27, 1, 'b'], [104, 5, 2, 'c'], [139, 19, 1, 'b'],
 		[177, 31, 2, 'a'], [214, 11, 1, 'a'], [252, 24, 2, 'b'], [293, 6, 1, 'd'],
@@ -256,7 +256,7 @@ export function stars(text: string, current: string, signal: string): string {
 	const rect = points
 		.map(([x, y, l, k]) => {
 			const [color, alpha] = tint[k as keyof typeof tint];
-			return `<rect x='${x}' y='${y}' width='${l}' height='${l}' fill='${color}' fill-opacity='${alpha}'/>`;
+			return `<rect x='${x}' y='${y}' width='${l}' height='${l}' fill='${color}' fill-opacity='${+(alpha * dim).toFixed(2)}'/>`;
 		})
 		.join('');
 	const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='480' height='40' shape-rendering='crispEdges'>${rect}</svg>`;

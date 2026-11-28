@@ -101,3 +101,18 @@ body {
 	background: color-mix(in srgb, var(--accent) 18%, transparent);
 	border-radius: 2px;
 }
+
+/* Windows 11 Mica (2026-11-28, variant B): it shows through the sky of the
+   header and the main line and through the sidebar, never behind the files.
+   Windows draws the blur, so there is still no backdrop-filter here. */
+.app.glass {
+	background: transparent;
+	--sky-ground: color-mix(in srgb, var(--bg) 55%, transparent);
+	--surface-glass: color-mix(in srgb, var(--surface) 52%, transparent);
+}
+.app.glass main {
+	background: var(--bg);
+}
+.app.glass footer.settings {
+	background: linear-gradient(var(--hull-glass), var(--hull-glass)), var(--bg);
+}

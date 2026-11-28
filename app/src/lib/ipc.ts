@@ -382,6 +382,8 @@ export interface Backend {
 	trashRestore(paths: string[]): Promise<void>;
 	trashPurge(paths: string[]): Promise<void>;
 	trashEmpty(): Promise<void>;
+	/** Bytes in the Recycle Bin. */
+	trashSize(): Promise<number>;
 	trashRestoreOriginals(paths: string[]): Promise<void>;
 	textPreview(path: string): Promise<string | null>;
 	resolvePath(input: string): Promise<Destination>;
@@ -625,6 +627,7 @@ export const tauriBackend: Backend = {
 	trashRestore: (paths) => invoke('trash_restore', { paths }),
 	trashPurge: (paths) => invoke('trash_purge', { paths }),
 	trashEmpty: () => invoke('trash_empty'),
+	trashSize: () => invoke('trash_size'),
 	trashRestoreOriginals: (paths) => invoke('trash_restore_originals', { paths }),
 	textPreview: (path) => invoke('text_preview', { path }),
 	resolvePath: (input) => invoke('resolve_path', { input }),
