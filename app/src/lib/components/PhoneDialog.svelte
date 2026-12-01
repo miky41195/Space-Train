@@ -15,13 +15,16 @@
 		backend,
 		receivedFolder,
 		onopenfolder,
-		onclose
+		onclose,
+		onupload = undefined
 	}: {
 		files: Entry[];
 		backend: Backend;
 		receivedFolder: string;
 		onopenfolder: (path: string) => void;
 		onclose: () => void;
+		/** A file sent by the phone has arrived and waits to be kept. */
+		onupload?: () => void;
 	} = $props();
 
 	interface Upload {
@@ -57,7 +60,10 @@
 			(e: PhoneEvent) => {
 				if (e.kind === 'visit') connected = true;
 				else if (e.kind === 'downloaded') downloads++;
-				else uploads = [...uploads, { id: e.id, name: e.name, size: e.size, state: 'waiting' }];
+				else {
+					uploads = [...uploads, { id: e.id, name: e.name, size: e.size, state: 'waiting' }];
+					onupload?.();
+				}
 			}
 		)
 		.then((l) => (link = l))

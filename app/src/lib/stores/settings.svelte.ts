@@ -92,6 +92,8 @@ interface Values {
 	soundVolume: number;
 	doneSound: DoneSound;
 	longSound: LongSound;
+	/** Short sounds for clicks, folders, tabs, drops, the Recycle Bin and arrivals; off at installation. */
+	uiSounds: boolean;
 }
 
 export type DoneSound = 'whistle' | 'chime' | 'beep';
@@ -135,7 +137,8 @@ const DEFAULTS: Values = {
 	soundsWhenAway: true,
 	soundVolume: 60,
 	doneSound: 'whistle',
-	longSound: 'rattle'
+	longSound: 'rattle',
+	uiSounds: false
 };
 
 // ── The saved form ──
@@ -177,7 +180,8 @@ const STORED_KEYS: Record<Exclude<keyof Values, 'columns'>, string> & { columns:
 	soundsWhenAway: 'soundsWhenAway',
 	soundVolume: 'soundVolume',
 	doneSound: 'doneSound',
-	longSound: 'longSound'
+	longSound: 'longSound',
+	uiSounds: 'uiSounds'
 };
 const STORED_COLUMNS = { size: 'dimensione', date: 'data', type: 'tipo' } as const;
 const STORED_FOLDER_SIZES: Record<FolderSizes, string> = { never: 'mai', open: 'aperta', onRequest: 'richiesta' };
@@ -235,6 +239,7 @@ export class SettingsStore {
 	soundVolume = $state(DEFAULTS.soundVolume);
 	doneSound = $state<DoneSound>(DEFAULTS.doneSound);
 	longSound = $state<LongSound>(DEFAULTS.longSound);
+	uiSounds = $state(DEFAULTS.uiSounds);
 
 	constructor(private storage: KeyValueStore | null = defaultStorage()) {
 		this.#read(storage?.getItem(KEY) ?? null);
@@ -315,6 +320,7 @@ export class SettingsStore {
 			if (typeof volume === 'number' && volume >= 0 && volume <= 100) this.soundVolume = volume;
 			this.doneSound = DONE_SOUNDS.find((x) => x === v('doneSound')) ?? this.doneSound;
 			this.longSound = LONG_SOUNDS.find((x) => x === v('longSound')) ?? this.longSound;
+			this.uiSounds = bool('uiSounds') ?? this.uiSounds;
 			const shortcuts = v('shortcuts');
 			if (shortcuts && typeof shortcuts === 'object') this.shortcuts = customFromStored(shortcuts as Record<string, unknown>);
 		} catch {
@@ -410,7 +416,8 @@ export class SettingsStore {
 			soundsWhenAway: this.soundsWhenAway,
 			soundVolume: this.soundVolume,
 			doneSound: this.doneSound,
-			longSound: this.longSound
+			longSound: this.longSound,
+			uiSounds: this.uiSounds
 		};
 		const stored: Record<string, unknown> = {};
 		for (const [k, value] of Object.entries(values) as Array<[keyof Values, unknown]>) stored[STORED_KEYS[k]] = value;

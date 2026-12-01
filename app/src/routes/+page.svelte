@@ -147,7 +147,7 @@
 	import { swallow } from '$lib/black-hole';
 	import { livingSkyVariables, skyPhase } from '$lib/sky';
 	import SkyLife from '$lib/components/SkyLife.svelte';
-	import { playSound, startLongSound } from '$lib/sounds';
+	import { playSound, playUiSound, startLongSound, type UiSound } from '$lib/sounds';
 	import { folderChanges, seenOf, changeOf, changeCount, type Visit } from '$lib/folder-changes';
 	import { sentText } from '$lib/server-backup';
 	import { protectedFolderOf, versionWhen } from '$lib/versions';
@@ -1848,6 +1848,7 @@
 		}
 		// Into the black hole: what goes to the Recycle Bin, and what leaves it for good.
 		if (mode !== 'permanent') {
+			uiSound(mode === 'emptyTrash' ? 'implode' : 'trash');
 			const all = [...document.querySelectorAll('[data-item]')];
 			const rows = mode === 'emptyTrash' ? (store.activeTab?.path === TRASH ? all : []) : all.filter((r) => paths.includes(r.getAttribute('data-item') ?? ''));
 			swallow(rows, document.querySelector(`[data-folder="${TRASH}"] .black-hole`));
@@ -1989,6 +1990,37 @@
 
 	/** Sounds only when switched on and, if so chosen, with the window in the background. */
 	const soundAllowed = () => settings.sounds && !(settings.soundsWhenAway && document.hasFocus());
+
+	/** Interface sounds: they answer what you do, so they play in the foreground too. */
+	const uiSound = (kind: UiSound) => {
+		if (settings.uiSounds) playUiSound(kind, settings.soundVolume);
+	};
+
+	// A tick on every click on something that reacts: buttons, items, tabs, links.
+	$effect(() => {
+		const onClick = (e: MouseEvent) => {
+			const target = e.target as Element | null;
+			if (e.button === 0 && target?.closest('button, a, select, summary, label, [role], [data-item]')) uiSound('click');
+		};
+		document.addEventListener('click', onClick, true);
+		return () => document.removeEventListener('click', onClick, true);
+	});
+
+	// A breath when the active tab moves to another folder; switching tab is not moving.
+	let heardTab: { id: number | null; path: string | undefined } = { id: null, path: undefined };
+	$effect(() => {
+		const now = { id: store.activeId, path: store.activeTab?.path };
+		if (now.id === heardTab.id && now.path !== heardTab.path && heardTab.path !== undefined) uiSound('open');
+		heardTab = now;
+	});
+
+	// Two notes when a tab opens or closes; the tabs restored at startup stay silent.
+	let heardTabs = 0;
+	$effect(() => {
+		const count = store.tabs.length;
+		if (heardTabs > 0 && count !== heardTabs) uiSound(count > heardTabs ? 'tabOpen' : 'tabClose');
+		heardTabs = count;
+	});
 
 	async function drainQueue() {
 		if (draining) return;
@@ -2372,7 +2404,10 @@
 		void listenHere<{ id: string; name: string }>('friend-backup', (r) =>
 			notify(t('{0} vuole tenere un backup su questo PC: rispondi da Amici nella barra laterale.', [r.name]))
 		);
-		void listenHere<SendRequest>('lan-request', (r) => (lanRequests = [...lanRequests, r]));
+		void listenHere<SendRequest>('lan-request', (r) => {
+			lanRequests = [...lanRequests, r];
+			uiSound('incoming');
+		});
 		void listenHere<{ id: number; done: number; total: number }>('lan-receiving', (r) => {
 			if (runningOp !== null && runningMode !== 'receive') return;
 			runningMode = 'receive';
@@ -2638,6 +2673,8 @@
 	async function release(paths: string[], x: number, y: number) {
 		dropTarget = null;
 		const above = folderUnder(x, y);
+		// The Recycle Bin has its own sound.
+		if (paths.length > 0 && above !== TRASH) uiSound('drop');
 		if (above === SHELF) return putOnShelf(paths);
 		if (store.activeTab?.archive?.vault) return addToVault(paths);
 		if (above === NEW_TAB) return openInTabs(paths);
@@ -4689,6 +4726,7 @@
 				if (store.activeId !== null) void store.navigate(store.activeId, path);
 			}}
 			onclose={() => (toPhone = null)}
+			onupload={() => uiSound('incoming')}
 		/>
 	{/if}
 	{#if toConvert}

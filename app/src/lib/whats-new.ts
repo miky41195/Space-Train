@@ -15,6 +15,13 @@ export interface WhatsNew {
 
 export const WHATS_NEW: WhatsNew[] = [
 	{
+		version: '0.15.0',
+		items: [
+			t('Suoni dell’interfaccia, spenti all’inizio: un tic ai clic, un fruscio entrando nelle cartelle, due note aprendo e chiudendo le schede, un tonfo rilasciando file, il risucchio del Cestino e una campanella quando arrivano file. Si accendono in Impostazioni → Aspetto.'),
+			t('Rinominare funziona anche nelle viste a icone: il campo del nuovo nome appare sotto l’icona.')
+		]
+	},
+	{
 		version: '0.14.0',
 		items: [
 			t('Cielo vivo: il cielo stellato della testata segue l’ora (alba, giorno, tramonto, notte), ogni tanto passa una stella cadente e le cartelle fissate diventano una piccola costellazione sopra il binario: un clic apre la cartella.'),

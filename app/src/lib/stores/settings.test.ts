@@ -113,7 +113,8 @@ describe('SettingsStore', () => {
 			soundsWhenAway: true,
 			soundVolume: 60,
 			doneSound: 'whistle',
-			longSound: 'rattle'
+			longSound: 'rattle',
+			uiSounds: false
 		});
 	});
 });

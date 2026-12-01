@@ -5,7 +5,7 @@
 	import ActionsSettings from './ActionsSettings.svelte';
 	import { formatBytes } from '../locations';
 	import type { SettingsStore, FolderSizes, DoneSound, LongSound } from '../stores/settings.svelte';
-	import { playSound } from '../sounds';
+	import { playSound, playUiSound } from '../sounds';
 	import { TRAIN_PAUSES, DEFAULT_START_PAGE, LAST_FOLDER_START_PAGE } from '../menu';
 	import { ON_LINUX } from '../platform';
 	import { SHORTCUT_GROUPS, GLOBAL_SHORTCUT, type ShortcutItem } from '../shortcuts';
@@ -407,13 +407,14 @@
 					<span class="text">{t('Suoni a fine copia e sui trasferimenti lunghi')}</span>
 					{@render toggle(settings.sounds, t('Suoni'), () => settings.set('sounds', !settings.sounds))}
 				</div>
-				{#if settings.sounds}
-					<div class="item">
-						<span class="text">{t('Solo quando Space Train non è in primo piano')}</span>
-						{@render toggle(settings.soundsWhenAway, t('Solo quando Space Train non è in primo piano'), () =>
-							settings.set('soundsWhenAway', !settings.soundsWhenAway)
-						)}
-					</div>
+				<div class="item">
+					<span class="text"
+						>{t('Suoni dell’interfaccia')}<small>{t('Clic, cartelle, schede, trascinamenti, Cestino e file in arrivo')}</small></span
+					>
+					<button class="button" onclick={() => playUiSound('tabOpen', settings.soundVolume)}>{t('Ascolta')}</button>
+					{@render toggle(settings.uiSounds, t('Suoni dell’interfaccia'), () => settings.set('uiSounds', !settings.uiSounds))}
+				</div>
+				{#if settings.sounds || settings.uiSounds}
 					<label class="item">
 						<span class="text">{t('Volume')}</span>
 						<input
@@ -424,6 +425,14 @@
 							onchange={(e) => settings.set('soundVolume', Number(e.currentTarget.value))}
 						/>
 					</label>
+				{/if}
+				{#if settings.sounds}
+					<div class="item">
+						<span class="text">{t('Solo quando Space Train non è in primo piano')}</span>
+						{@render toggle(settings.soundsWhenAway, t('Solo quando Space Train non è in primo piano'), () =>
+							settings.set('soundsWhenAway', !settings.soundsWhenAway)
+						)}
+					</div>
 					<div class="item">
 						<label class="text" for="done-sound">{t('Copia finita (oltre 5 secondi)')}</label>
 						<select id="done-sound" value={settings.doneSound} onchange={(e) => settings.set('doneSound', e.currentTarget.value as DoneSound)}>

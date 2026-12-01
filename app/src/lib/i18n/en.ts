@@ -1658,6 +1658,8 @@ export const EN: Record<string, string> = {
 	'Segue l’ora, stelle cadenti rare, cartelle fissate come costellazione': 'Follows the time of day, rare shooting stars, pinned folders as a constellation',
 	'Suoni': 'Sounds',
 	'Suoni a fine copia e sui trasferimenti lunghi': 'Sounds when a copy ends and during long transfers',
+	'Suoni dell’interfaccia': 'Interface sounds',
+	'Clic, cartelle, schede, trascinamenti, Cestino e file in arrivo': 'Clicks, folders, tabs, drops, Recycle Bin and incoming files',
 	'Solo quando Space Train non è in primo piano': 'Only when Space Train is not in the foreground',
 	'Volume': 'Volume',
 	'Copia finita (oltre 5 secondi)': 'Copy finished (over 5 seconds)',
@@ -1670,6 +1672,8 @@ export const EN: Record<string, string> = {
 	'Ronzio della corrente': 'Hum of the current',
 	'Niente': 'Nothing',
 	'Cielo vivo: il cielo stellato della testata segue l’ora (alba, giorno, tramonto, notte), ogni tanto passa una stella cadente e le cartelle fissate diventano una piccola costellazione sopra il binario: un clic apre la cartella.': 'Living sky: the starry sky of the header follows the time of day (dawn, day, dusk, night), a shooting star passes now and then, and pinned folders become a small constellation above the track: one click opens the folder.',
+	'Suoni dell’interfaccia, spenti all’inizio: un tic ai clic, un fruscio entrando nelle cartelle, due note aprendo e chiudendo le schede, un tonfo rilasciando file, il risucchio del Cestino e una campanella quando arrivano file. Si accendono in Impostazioni → Aspetto.': 'Interface sounds, off at first: a tick on clicks, a breath when entering folders, two notes when opening and closing tabs, a thud when dropping files, the Recycle Bin swallowing and a bell when files arrive. Turn them on in Settings → Appearance.',
+	'Rinominare funziona anche nelle viste a icone: il campo del nuovo nome appare sotto l’icona.': 'Renaming works in the icon views too: the new name field appears under the icon.',
 	'Il Cestino è un buco nero: accanto a «Cestino» cresce con il peso dei file dentro, i file eliminati ci finiscono a spirale e svuotandolo implode.': 'The Recycle Bin is a black hole: next to «Recycle Bin» it grows with the weight of the files inside, deleted files spiral into it and emptying it makes it implode.',
 	'Trasparenza di Windows 11: l’effetto Mica dietro la testata e la barra laterale. Si spegne in Impostazioni → Aspetto.': 'Windows 11 transparency: the Mica effect behind the header and the sidebar. It can be turned off in Settings → Appearance.',
 	'Suoni discreti, spenti all’inizio: un fischio quando finisce una copia lunga e un leggero sferragliare sui trasferimenti che durano. Si accendono e si scelgono in Impostazioni → Aspetto.': 'Discreet sounds, off at first: a whistle when a long copy ends and a soft rattle during transfers that take a while. Turn them on and pick them in Settings → Appearance.'
