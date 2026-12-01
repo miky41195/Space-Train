@@ -4400,6 +4400,9 @@
 						oncolumncount={(n) => (columns = n)}
 						ondrag={drag}
 						marquee={marquee}
+						renamingPath={renaming}
+						onrename={confirmRename}
+						oncancelrename={() => (renaming = null)}
 					/>
 				{:else if store.activeTab}
 					<FileList

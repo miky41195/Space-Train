@@ -36,7 +36,10 @@
 		oncontextempty = undefined,
 		oncolumncount = undefined,
 		ondrag = undefined,
-		marquee = undefined
+		marquee = undefined,
+		renamingPath = null,
+		onrename = undefined,
+		oncancelrename = undefined
 	}: {
 		entries: Entry[];
 		/** Zones the grid is divided into. Empty = no division. */
@@ -66,6 +69,10 @@
 		ondrag?: (e: Entry) => void;
 		/** Click on empty space and marquee selection. */
 		marquee?: MarqueeOptions;
+		/** Path of the item being renamed, if there is one. */
+		renamingPath?: string | null;
+		onrename?: (e: Entry, newName: string) => void;
+		oncancelrename?: () => void;
 	} = $props();
 
 	const NO_MARQUEE: MarqueeOptions = { onchange: () => {}, onempty: () => {} };
@@ -195,6 +202,9 @@
 					{folderStyle}
 					{onselect}
 					{oncontext}
+					renaming={entry.path === renamingPath}
+					{onrename}
+					{oncancelrename}
 				/>
 			{/each}
 		</div>

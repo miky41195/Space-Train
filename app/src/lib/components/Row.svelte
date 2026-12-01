@@ -18,6 +18,7 @@
 	import { growthText, type Growth } from '../growth';
 	import type { ChangeMark } from '../folder-changes';
 	import { onDrag, hoverSelect, cancelHoverSelect } from '../drag';
+	import RenameField from './RenameField.svelte';
 
 	let {
 		entry,
@@ -110,45 +111,6 @@
 	let image = $derived(
 		drawn ? null : icons ? icons.thumbnail(entry) || icons.icon(entry) : null
 	);
-
-	let field = $state<HTMLInputElement | null>(null);
-
-	/**
-	 * Confirmation can arrive twice for the same field: pressing Enter
-	 * unmounts the field, and the unmount in turn fires `blur`.
-	 * Without this guard the second call repeats the rename and fails
-	 * against the file the first one just created.
-	 */
-	let submitted = false;
-
-	$effect(() => {
-		if (!renaming || !field) return;
-		submitted = false;
-		field.focus();
-		// Selects the name but not the extension: renaming usually
-		// means changing the name, not the file type.
-		const dot = shownName.lastIndexOf('.');
-		const end = entry.kind === 'dir' || dot <= 0 || hidden ? shownName.length : dot;
-		field.setSelectionRange(0, end);
-	});
-
-	function confirmRename() {
-		if (submitted) return;
-		submitted = true;
-
-		const typed = field?.value ?? '';
-		// With the extension hidden only the name is edited: the extension
-		// goes back on the end by itself, and the file type never changes by mistake.
-		const value = hidden && typed.trim() !== '' ? `${typed}.${extension(entry.name)}` : typed;
-		if (value === entry.name || typed.trim() === '') oncancelrename?.();
-		else onrename?.(entry, value);
-	}
-
-	function cancelRename() {
-		if (submitted) return;
-		submitted = true;
-		oncancelrename?.();
-	}
 
 	/** Content search: the found line split around the match (code points, as Rust counts them). */
 	let snippet = $derived.by(() => {
@@ -260,23 +222,7 @@
 		{/if}
 	</span>
 	{#if renaming}
-		<input
-			class="rename-field"
-			bind:this={field}
-			type="text"
-			value={shownName}
-			spellcheck="false"
-			autocomplete="off"
-			aria-label={t('Nuovo nome')}
-			onclick={(e) => e.stopPropagation()}
-			ondblclick={(e) => e.stopPropagation()}
-			onblur={confirmRename}
-			onkeydown={(e) => {
-				e.stopPropagation();
-				if (e.key === 'Enter') confirmRename();
-				else if (e.key === 'Escape') cancelRename();
-			}}
-		/>
+		<RenameField {entry} {hideExtension} {onrename} {oncancelrename} />
 	{:else}
 		<span class="name-block" class:with-snippet={snippet}>
 			{#if color && entry.kind !== 'dir'}<span class="color-label" style:background={color} aria-hidden="true"></span>{/if}
@@ -513,17 +459,6 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
-	}
-	.rename-field {
-		width: 100%;
-		height: 24px;
-		padding: 0 6px;
-		border: 1px solid var(--accent);
-		border-radius: 6px;
-		background: var(--bg);
-		color: var(--text);
-		font: inherit;
-		outline: none;
 	}
 
 	/* Only colour and weight: no size change, the row stays 32px. */

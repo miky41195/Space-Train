@@ -7,6 +7,7 @@
 	import { describeType } from '../columns';
 	import { onDrag, hoverSelect, cancelHoverSelect } from '../drag';
 	import { cellSize, type CellSize } from '../view';
+	import RenameField from './RenameField.svelte';
 
 	let {
 		entry,
@@ -22,7 +23,10 @@
 		folderStyle = 'windows',
 		onselect,
 		oncontext = undefined,
-		ondrag = undefined
+		ondrag = undefined,
+		renaming = false,
+		onrename = undefined,
+		oncancelrename = undefined
 	}: {
 		entry: Entry;
 		selected?: boolean;
@@ -42,6 +46,10 @@
 		onselect: (e: Entry, modifiers: { ctrl?: boolean; shift?: boolean }) => void;
 		oncontext?: (e: Entry, event: MouseEvent) => void;
 		ondrag?: (e: Entry) => void;
+		/** Shows a text field in place of the name. */
+		renaming?: boolean;
+		onrename?: (e: Entry, newName: string) => void;
+		oncancelrename?: () => void;
 	} = $props();
 
 	let name = $derived(
@@ -84,10 +92,13 @@
 	data-folder={entry.kind === 'dir' ? entry.path : undefined}
 	data-item={entry.path}
 	title={entry.name}
-	onmousedown={(e) => ondrag && onDrag(e, () => ondrag(entry))}
+	onmousedown={(e) => {
+		// The rename field cannot be grabbed: there you select text.
+		if (ondrag && !(e.target as HTMLElement).closest('input')) onDrag(e, () => ondrag(entry));
+	}}
 	onmouseenter={(e) => {
 		// An item already selected stays as is: passing over it must not undo a multiple selection.
-		if (singleClick && !selected) hoverSelect(e, () => onselect(entry, {}));
+		if (singleClick && !selected && !renaming) hoverSelect(e, () => onselect(entry, {}));
 	}}
 	onmouseleave={cancelHoverSelect}
 	ondblclick={() => !singleClick && onactivate(entry)}
@@ -117,10 +128,14 @@
 		{/if}
 	</div>
 	<div class="texts">
-		<span class="name"
-			>{#if color && entry.kind !== 'dir'}<span class="color-label" style:background={color} aria-hidden="true"
-				></span>{/if}{name}</span
-		>
+		{#if renaming}
+			<RenameField {entry} {hideExtension} {onrename} {oncancelrename} />
+		{:else}
+			<span class="name"
+				>{#if color && entry.kind !== 'dir'}<span class="color-label" style:background={color} aria-hidden="true"
+					></span>{/if}{name}</span
+			>
+		{/if}
 		{#if size.details}
 			<span class="info">{describeType(entry)}</span>
 			{#if entry.kind !== 'dir' || entry.free !== undefined}
